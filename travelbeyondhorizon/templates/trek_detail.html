@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-7">
+                {% if trek.image %}
+                    <img src="{{ trek.image.url }}" alt="{{ trek.name }}" class="detail-image">
+                {% else %}
+                    <div class="detail-image detail-image-fallback">Trek preview</div>
+                {% endif %}
+            </div>
+            <div class="col-lg-5">
+                <div class="glass-card detail-panel h-100">
+                    <p class="eyebrow">{{ trek.company.state.name|title }} / {{ trek.company.name }}</p>
+                    <h1 class="section-title">{{ trek.name }}</h1>
+                    <p class="section-copy">{{ trek.description }}</p>
+                    <div class="chip-row mb-4">
+                        <span class="chip">{{ trek.difficulty }}</span>
+                        <span class="chip">{{ trek.duration }}</span>
+                        <span class="chip">{{ trek.best_months }}</span>
+                    </div>
+                    <div class="detail-stats">
+                        <div class="detail-stat">
+                            <span>Price</span>
+                            <strong>Rs {{ trek.price }}</strong>
+                        </div>
+                        <div class="detail-stat">
+                            <span>Altitude</span>
+                            <strong>{{ trek.altitude }} ft</strong>
+                        </div>
+                        <div class="detail-stat">
+                            <span>Distance</span>
+                            <strong>{{ trek.distance }} km</strong>
+                        </div>
+                        <div class="detail-stat">
+                            <span>Seats open</span>
+                            <strong>{{ trek_card.seats_left }}</strong>
+                        </div>
+                    </div>
+                    <div class="card-footer-row mt-4">
+                        <span class="small-detail">
+                            {% if trek_card.next_departure %}
+                                Next departure {{ trek_card.next_departure|date:"d M Y" }}
+                            {% else %}
+                                New departures will be listed soon
+                            {% endif %}
+                        </span>
+                        <a class="btn btn-accent" href="{% url 'book_trek' trek.id %}">Book this trek</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-lg-7">
+                <div class="content-panel">
+                    <p class="eyebrow">What to expect</p>
+                    <h2 class="section-title">Trail overview</h2>
+                    <p class="content-copy">{{ trek.description|linebreaksbr }}</p>
+                </div>
+                <div class="content-panel mt-4">
+                    <p class="eyebrow">Itinerary</p>
+                    <h2 class="section-title">Day-wise route snapshot</h2>
+                    <p class="content-copy">{{ trek.itinerary|linebreaksbr }}</p>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="content-panel">
+                    <p class="eyebrow">Departures</p>
+                    <h2 class="section-title">Upcoming dates</h2>
+                    <div class="stack-list">
+                        {% for item in departure_cards %}
+                            <div class="departure-card">
+                                <div>
+                                    <strong>{{ item.departure.date|date:"d M Y" }}</strong>
+                                    <p>{{ item.booked_seats }} booked / {{ item.departure.max_group_size }} seats</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="status-pill {% if item.is_full %}status-danger{% else %}status-success{% endif %}">
+                                        {% if item.is_full %}Full{% else %}{{ item.seats_left }} left{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="empty-inline">
+                                No departures have been added for this trek yet.
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="content-panel mt-4">
+                    <p class="eyebrow">AI insight</p>
+                    <h2 class="section-title">{{ trek_ai_insight.headline }}</h2>
+                    <p class="content-copy">{{ trek_ai_insight.summary }}</p>
+                    <div class="stack-list">
+                        {% for tip in trek_ai_insight.tips %}
+                            <div class="insight-row">
+                                <div>
+                                    <strong>AI note {{ forloop.counter }}</strong>
+                                    <p>{{ tip }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related_treks %}
+            <div class="section-header mt-5">
+                <p class="eyebrow">AI lookalikes</p>
+                <h2 class="section-title">Treks with a similar profile to {{ trek.name }}</h2>
+            </div>
+            <div class="row g-4">
+                {% for item in related_treks %}
+                    <div class="col-md-6 col-xl-4">
+                        <article class="trek-card h-100">
+                            {% if item.trek.image %}
+                                <img src="{{ item.trek.image.url }}" alt="{{ item.trek.name }}" class="trek-image">
+                            {% else %}
+                                <div class="trek-image trek-image-fallback">Trek preview</div>
+                            {% endif %}
+                            <div class="trek-card-body">
+                                <p class="card-kicker">{{ item.trek.company.name }}</p>
+                                <h3 class="card-title">{{ item.trek.name }}</h3>
+                                <p class="card-meta">{{ item.trek.difficulty }} / Rs {{ item.trek.price }}</p>
+                                <div class="chip-row mb-2">
+                                    <span class="chip chip-ai">Match {{ item.ai_score }}%</span>
+                                </div>
+                                <p class="card-copy ai-reason-copy">Why it matches: {{ item.ai_primary_reason|capfirst }}.</p>
+                                <div class="card-footer-row">
+                                    <span class="small-detail">
+                                        {% if item.next_departure %}
+                                            {{ item.next_departure|date:"d M Y" }}
+                                        {% else %}
+                                            Dates soon
+                                        {% endif %}
+                                    </span>
+                                    <a class="btn btn-sm btn-outline-accent" href="{% url 'trek_detail' item.trek.id %}">Open</a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

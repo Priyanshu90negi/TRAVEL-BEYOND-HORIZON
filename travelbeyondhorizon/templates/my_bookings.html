@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container">
+        <div class="section-header">
+            <p class="eyebrow">My trips</p>
+            <h1 class="section-title">Every booking linked to your account</h1>
+            <p class="section-copy">Review departure dates, total seats booked, and the estimated order value for each trek reservation.</p>
+        </div>
+
+        {% if bookings %}
+            <div class="row g-4">
+                {% for booking in bookings %}
+                    <div class="col-md-6 col-xl-4">
+                        <article class="trek-card h-100">
+                            {% if booking.trek.image %}
+                                <img src="{{ booking.trek.image.url }}" alt="{{ booking.trek.name }}" class="trek-image">
+                            {% else %}
+                                <div class="trek-image trek-image-fallback">Booking preview</div>
+                            {% endif %}
+                            <div class="trek-card-body">
+                                <p class="card-kicker">{{ booking.trek.company.state.name|title }}</p>
+                                <h2 class="card-title">{{ booking.trek.name }}</h2>
+                                <p class="card-meta">{{ booking.trek.company.name }}</p>
+                                <div class="chip-row">
+                                    <span class="chip">{{ booking.booking_type|title }}</span>
+                                    <span class="chip">{{ booking.num_people }} trekker{{ booking.num_people|pluralize }}</span>
+                                    <span class="chip">{{ booking.status|title }}</span>
+                                </div>
+                                <div class="stacked-meta mt-3">
+                                    <span>
+                                        Departure:
+                                        {% if booking.departure_date %}
+                                            {{ booking.departure_date|date:"d M Y" }}
+                                        {% else %}
+                                            Not assigned
+                                        {% endif %}
+                                    </span>
+                                    <span>Total: Rs {{ booking.total_price }}</span>
+                                </div>
+                                {% if booking.booking_type == "group" and booking.participant_set.exists %}
+                                <div class="mt-3">
+                                    <strong>Participants:</strong>
+                                    <ul class="participant-list">
+                                        {% for participant in booking.participant_set.all %}
+                                        <li>{{ participant.name }}{% if participant.email %} ({{ participant.email }}){% endif %}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% elif booking.booking_type == "solo" %}
+                                <div class="mt-3">
+                                    <strong>Participant:</strong> {{ booking.user.get_full_name|default:booking.user.username }}
+                                </div>
+                                {% endif %}
+                                <div class="card-footer-row mt-3">
+                                    <span class="small-detail">Booking #{{ booking.id }}</span>
+                                    {% if booking.status == "confirmed" %}
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'cancel_booking' booking.id %}">Cancel</a>
+                                    {% endif %}
+                                    <a class="btn btn-sm btn-outline-accent" href="{% url 'trek_detail' booking.trek.id %}">View trek</a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-panel">
+                <h2>No bookings yet.</h2>
+                <p>Once you reserve a trek, it will show up here with its date, status, and total amount.</p>
+                <a class="btn btn-accent" href="{% url 'trek_list' %}">Start exploring treks</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

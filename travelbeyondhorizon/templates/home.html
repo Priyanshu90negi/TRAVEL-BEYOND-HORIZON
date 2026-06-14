@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-shell hero-with-bg">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <p class="eyebrow">Trek marketplace for Indian adventures</p>
+                <h1 class="display-title">Search by state, shortlist the right trek, and book live departures in one place.</h1>
+                <p class="hero-copy">Travel Beyond Horizon is built like a focused trek booking platform: users can register, compare operators, filter by state and trek name, review itinerary details, and confirm seats with a cleaner booking flow.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-accent btn-lg" href="{% url 'trek_list' %}">Explore treks</a>
+                    <a class="btn btn-ghost btn-lg" href="{% url 'about' %}">See how it works</a>
+                </div>
+                <div class="row g-3 mt-3">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="metric-card">
+                            <span class="metric-label">States</span>
+                            <strong>{{ platform_stats.states }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="metric-card">
+                            <span class="metric-label">Companies</span>
+                            <strong>{{ platform_stats.companies }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="metric-card">
+                            <span class="metric-label">Treks</span>
+                            <strong>{{ platform_stats.treks }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="metric-card">
+                            <span class="metric-label">Live departures</span>
+                            <strong>{{ platform_stats.departures }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="glass-card search-panel">
+                    <p class="eyebrow">Start your plan</p>
+                    <h2 class="section-title">Find the next trek that fits.</h2>
+                    <form method="get" action="{% url 'trek_list' %}" class="row g-3 mt-1">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.state.id_for_label }}">State</label>
+                            {{ filter_form.state }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.trek.id_for_label }}">Trek or company</label>
+                            <div class="autocomplete-root">
+                                {{ filter_form.trek }}
+                                <div class="autocomplete-suggestions" hidden></div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.difficulty.id_for_label }}">Difficulty</label>
+                            {{ filter_form.difficulty }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-accent w-100">Search treks</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="section-header">
+            <p class="eyebrow">Browse by region</p>
+            <h2 class="section-title">Start with the state that matches your season and trail style.</h2>
+        </div>
+        <div class="row g-4">
+            {% for state in featured_states %}
+                <div class="col-md-6 col-xl-3">
+                    <a class="state-card" href="{% url 'companies' state.id %}">
+                        <span class="state-card-number">{{ state.company_count }}</span>
+                        <h3>{{ state.name|title }}</h3>
+                        <p>{{ state.trek_count }} listed treks to compare</p>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell section-muted">
+    <div class="container">
+        <div class="section-header d-flex flex-column flex-lg-row align-items-lg-end justify-content-lg-between gap-3">
+            <div>
+                <p class="eyebrow">Featured departures</p>
+                <h2 class="section-title">Treks travellers can discover and book right now.</h2>
+            </div>
+            <a class="btn btn-outline-accent" href="{% url 'trek_list' %}">View all treks</a>
+        </div>
+        <div class="row g-4">
+            {% for item in featured_treks %}
+                <div class="col-md-6 col-xl-4">
+                    <article class="trek-card">
+                        {% if item.trek.image %}
+                            <img src="{{ item.trek.image.url }}" alt="{{ item.trek.name }}" class="trek-image">
+                        {% else %}
+                            <div class="trek-image trek-image-fallback">Trek preview</div>
+                        {% endif %}
+                        <div class="trek-card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <p class="card-kicker">{{ item.trek.company.state.name|title }}</p>
+                                    <h3 class="card-title">{{ item.trek.name }}</h3>
+                                </div>
+                                <span class="price-tag">Rs {{ item.trek.price }}</span>
+                            </div>
+                            <p class="card-meta">{{ item.trek.company.name }} / {{ item.trek.duration }} / {{ item.trek.distance }} km</p>
+                            <div class="chip-row">
+                                <span class="chip">{{ item.trek.difficulty }}</span>
+                                <span class="chip">{{ item.departure_count }} departures</span>
+                                <span class="chip">{{ item.seats_left }} seats open</span>
+                            </div>
+                            <div class="availability-bar">
+                                <span style="width: {{ item.fill_rate }}%;"></span>
+                            </div>
+                            <div class="card-footer-row">
+                                <span class="small-detail">
+                                    {% if item.next_departure %}
+                                        Next departure {{ item.next_departure|date:"d M Y" }}
+                                    {% else %}
+                                        Departure dates coming soon
+                                    {% endif %}
+                                </span>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-accent" href="{% url 'trek_detail' item.trek.id %}">Details</a>
+                                    <a class="btn btn-sm btn-accent" href="{% url 'book_trek' item.trek.id %}">Book</a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="section-header narrow-header">
+            <p class="eyebrow">New AI tools</p>
+            <h2 class="section-title">Planning help now lives inside the marketplace.</h2>
+            <p class="section-copy">The site can now guide discovery with a trek assistant, AI match scoring, and smart lookalikes on every trek detail page.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <p class="eyebrow">1. Ask</p>
+                    <h3>Chat with the on-page trek assistant.</h3>
+                    <p>The new chat box answers booking questions, suggests trails from the live catalog, and gives quick guidance on budget, season, and difficulty.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <p class="eyebrow">2. Match</p>
+                    <h3>Use the AI trip planner to score your best-fit treks.</h3>
+                    <p>Browse pages can now rank routes by experience level, budget, trip length, season, and travel goal so the shortlist feels more personal.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <p class="eyebrow">3. Compare</p>
+                    <h3>See AI lookalikes and prep cues on each trek page.</h3>
+                    <p>Every detail page now explains who the trek suits best and surfaces similar alternatives using price, duration, altitude, and regional similarity.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

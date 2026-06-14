@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell page-with-bg">
+    <div class="container">
+        <div class="section-header">
+            <p class="eyebrow">State directory</p>
+            <h1 class="section-title">Choose a state to see trek companies and listings</h1>
+            <p class="section-copy">This route keeps the state-first browsing flow intact while the homepage and trek explorer offer faster search for repeat users.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for state in states %}
+                <div class="col-md-6 col-xl-4">
+                    <a class="state-card state-card-large" href="{% url 'companies' state.id %}">
+                        {% if state.image %}
+                            <div class="state-image-container">
+                                <img src="{{ state.image.url }}" alt="{{ state.name }} map" class="state-image">
+                            </div>
+                        {% else %}
+                            <div class="state-image-fallback">
+                                <span>{{ state.name|slice:":1" }}</span>
+                            </div>
+                        {% endif %}
+                        <span class="state-card-number">{{ state.trek_count }}</span>
+                        <h2>{{ state.name|title }}</h2>
+                        <p>{{ state.company_count }} companies available</p>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

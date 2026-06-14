@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container">
+        <div class="section-header">
+            <p class="eyebrow">Operators in {{ state.name|title }}</p>
+            <h1 class="section-title">Choose a company to browse its trek listings</h1>
+            <p class="section-copy">Each company card links into the filtered trek view so users can move from state discovery to a booking-ready shortlist.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for company in companies %}
+                <div class="col-md-6 col-xl-4">
+                    <a class="company-card" href="{% url 'treks' company.id %}">
+                        <div>
+                            <p class="card-kicker">{{ state.name|title }}</p>
+                            <h2 class="card-title">{{ company.name }}</h2>
+                            <p class="card-meta">{{ company.trek_count }} trek{{ company.trek_count|pluralize }} listed</p>
+                        </div>
+                        <span class="small-link">View treks</span>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="empty-panel">
+                        <h2>No companies found in this state.</h2>
+                        <p>Add companies from the admin panel or browse another state.</p>
+                        <a class="btn btn-accent" href="{% url 'states' %}">Back to states</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

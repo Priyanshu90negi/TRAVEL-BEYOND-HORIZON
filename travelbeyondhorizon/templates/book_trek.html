@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <div class="form-card">
+                    <p class="eyebrow">Booking flow</p>
+                    <h1 class="section-title">Reserve seats for {{ trek.name }}</h1>
+                    <p class="section-copy">Choose a departure, decide whether this is a solo or group booking, and the system will validate live seat availability before confirmation.</p>
+
+                    {% if form.non_field_errors %}
+                        <div class="field-error mb-3">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <form method="post" id="booking-form" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.booking_type.id_for_label }}">Booking type</label>
+                            {{ form.booking_type }}
+                            {% for error in form.booking_type.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.num_people.id_for_label }}">Number of trekkers</label>
+                            {{ form.num_people }}
+                            {% for error in form.num_people.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.trek_date.id_for_label }}">Departure date</label>
+                            {{ form.trek_date }}
+                            {% for error in form.trek_date.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Participant details for group bookings -->
+                        <div id="participant-fields" class="col-12" style="display: none;">
+                            <h4 class="mt-4 mb-3">Participant Details</h4>
+                            <div id="participant-container">
+                                <!-- Dynamic participant fields will be added here -->
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="booking-summary">
+                                <div>
+                                    <span class="summary-label">Price per trekker</span>
+                                    <strong>Rs {{ trek.price }}</strong>
+                                </div>
+                                <div>
+                                    <span class="summary-label">Estimated total</span>
+                                    <strong id="estimated-total">Rs {{ trek.price }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-3">
+                            <button type="submit" class="btn btn-accent">Confirm booking</button>
+                            <a class="btn btn-outline-accent" href="{% url 'trek_detail' trek.id %}">Back to trek</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="content-panel">
+                    <p class="eyebrow">Trek snapshot</p>
+                    <h2 class="section-title">{{ trek.name }}</h2>
+                    <div class="chip-row mb-3">
+                        <span class="chip">{{ trek.company.state.name|title }}</span>
+                        <span class="chip">{{ trek.difficulty }}</span>
+                        <span class="chip">{{ trek.duration }}</span>
+                    </div>
+                    <p class="content-copy mb-0">{{ trek.description|truncatechars:190 }}</p>
+                </div>
+
+                <div class="content-panel mt-4">
+                    <p class="eyebrow">Live availability</p>
+                    <h2 class="section-title">Upcoming departures</h2>
+                    <div class="stack-list">
+                        {% for item in departure_cards %}
+                            <div class="departure-card">
+                                <div>
+                                    <strong>{{ item.departure.date|date:"d M Y" }}</strong>
+                                    <p>{{ item.booked_seats }} booked / {{ item.departure.max_group_size }} seats</p>
+                                </div>
+                                <span class="status-pill {% if item.is_full %}status-danger{% else %}status-success{% endif %}">
+                                    {% if item.is_full %}Full{% else %}{{ item.seats_left }} left{% endif %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const bookingTypeField = document.getElementById("{{ form.booking_type.id_for_label }}");
+    const numPeopleField = document.getElementById("{{ form.num_people.id_for_label }}");
+    const estimatedTotal = document.getElementById("estimated-total");
+    const pricePerPerson = Number("{{ trek.price }}");
+
+    function syncBookingSummary() {
+        const isSolo = bookingTypeField.value === "solo";
+        const participantFields = document.getElementById("participant-fields");
+        const participantContainer = document.getElementById("participant-container");
+        
+        if (isSolo) {
+            numPeopleField.value = 1;
+            numPeopleField.setAttribute("readonly", "readonly");
+            participantFields.style.display = "none";
+        } else {
+            numPeopleField.removeAttribute("readonly");
+            if (!numPeopleField.value || Number(numPeopleField.value) < 2) {
+                numPeopleField.value = 2;
+            }
+            participantFields.style.display = "block";
+            updateParticipantFields();
+        }
+
+        const trekkers = Math.max(Number(numPeopleField.value || 1), 1);
+        estimatedTotal.textContent = `Rs ${trekkers * pricePerPerson}`;
+    }
+
+    function updateParticipantFields() {
+        const numPeople = Number(numPeopleField.value || 1);
+        const participantContainer = document.getElementById("participant-container");
+        participantContainer.innerHTML = "";
+        
+        if (numPeople > 1) {
+            for (let i = 0; i < numPeople; i++) {
+                const participantDiv = document.createElement("div");
+                participantDiv.className = "participant-card mb-3 p-3 border rounded";
+                participantDiv.innerHTML = `
+                    <h5>Participant ${i + 1}</h5>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input type="text" name="participant_name_${i}" class="form-control" placeholder="Full name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="email" name="participant_email_${i}" class="form-control" placeholder="email@example.com">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="participant_phone_${i}" class="form-control" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                    </div>
+                `;
+                participantContainer.appendChild(participantDiv);
+            }
+        }
+    }
+
+    syncBookingSummary();
+    bookingTypeField.addEventListener("change", syncBookingSummary);
+    numPeopleField.addEventListener("input", function() {
+        syncBookingSummary();
+    });
+</script>
+{% endblock %}

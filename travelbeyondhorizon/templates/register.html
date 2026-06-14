@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container auth-container">
+        <div class="auth-card">
+            <p class="eyebrow">Create your profile</p>
+            <h1 class="section-title">Register as a trekker or company user</h1>
+            <form method="post" class="row g-3 mt-2">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="col-12">
+                        <div class="field-error">{{ form.non_field_errors }}</div>
+                    </div>
+                {% endif %}
+                {% for field in form %}
+                    <div class="col-12">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-help">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
+                    <button type="submit" class="btn btn-accent">Create account</button>
+                    <span class="small-detail">Already registered? <a class="inline-link" href="{% url 'login' %}">Log in here</a></span>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

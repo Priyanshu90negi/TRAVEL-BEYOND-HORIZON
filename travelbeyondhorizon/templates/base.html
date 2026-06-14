@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Beyond Horizon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-shell">
+        <div class="container py-2">
+            <a class="navbar-brand brand-mark" href="{% url 'home' %}">Travel Beyond Horizon</a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="siteNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'trek_list' %}">Treks</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'states' %}">States</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="{% url 'about' %}">About</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" href="{% url 'dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" href="{% url 'my_bookings' %}">My Bookings</a>
+                        </li>
+                        {% if user.is_staff %}
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="/admin/">Admin</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <span class="nav-user">{{ user.username }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-accent btn-sm" href="{% url 'logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-outline-accent btn-sm" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-accent btn-sm" href="{% url 'register' %}">Create account</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+        <div class="container mt-4">
+            {% for message in messages %}
+                <div class="message-banner message-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer-shell">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <p class="eyebrow mb-2">Travel Beyond Horizon</p>
+                    <h3 class="footer-title">A clearer way to discover and book treks across India.</h3>
+                    <p class="footer-copy">Compare companies, scan departures, and move from inspiration to confirmation without bouncing between scattered listings.</p>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <h4 class="footer-heading">Explore</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'trek_list' %}">All treks</a></li>
+                        <li><a href="{% url 'states' %}">Browse states</a></li>
+                        <li><a href="{% url 'about' %}">How it works</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <h4 class="footer-heading">Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:info@travelbeyondhorizon.com">info@travelbeyondhorizon.com</a></li>
+                        <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+                        <li>Dehradun, Uttarakhand</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; {% now "Y" %} Travel Beyond Horizon</span>
+                <span>Built for trek discovery, bookings, and operator visibility.</span>
+            </div>
+        </div>
+    </footer>
+
+    {% if user.is_authenticated %}
+    <div
+        class="ai-assistant-shell"
+        data-endpoint="{% url 'ai_assistant' %}"
+        data-trek-id="{% if trek %}{{ trek.id }}{% endif %}"
+    >
+        <button class="ai-assistant-toggle" type="button" aria-expanded="false" aria-controls="aiAssistantPanel">
+            AI Trip Assistant
+        </button>
+        <section class="ai-assistant-panel" id="aiAssistantPanel" hidden>
+            <div class="ai-assistant-header">
+                <div>
+                    <p class="eyebrow mb-1">AI assistant</p>
+                    <h2 class="panel-title mb-0">Ask about treks, timing, or bookings</h2>
+                </div>
+                <button class="btn btn-outline-accent btn-sm ai-assistant-close" type="button">Close</button>
+            </div>
+            <div class="ai-assistant-body">
+                <div class="ai-assistant-log" aria-live="polite">
+                    <article class="ai-message ai-message-bot">
+                        <p>I can recommend treks by budget, month, duration, and difficulty using the live listings on this site.</p>
+                    </article>
+                </div>
+                <div class="ai-assistant-suggestions">
+                    <button class="ai-chip-button" type="button" data-prompt="Find a beginner trek under Rs 8000">Beginner under Rs 8000</button>
+                    <button class="ai-chip-button" type="button" data-prompt="Suggest a short scenic trek">Short scenic trek</button>
+                    <button class="ai-chip-button" type="button" data-prompt="How do bookings work here?">Booking help</button>
+                </div>
+                <form class="ai-assistant-form">
+                    <label class="visually-hidden" for="aiAssistantInput">Ask the AI assistant</label>
+                    <div class="ai-input-row">
+                        <input
+                            class="form-control"
+                            id="aiAssistantInput"
+                            name="message"
+                            type="text"
+                            placeholder="Ask for a trek, season, or quick recommendation"
+                        >
+                        <button class="btn btn-accent" type="submit">Send</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+    <button class="ai-assistant-show" type="button" aria-label="Show AI Assistant">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+        </svg>
+    </button>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/site-ai.js' %}"></script>
+    <script src="{% static 'js/site-search.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

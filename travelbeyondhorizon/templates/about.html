@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-shell compact-hero">
+    <div class="container">
+        <div class="section-header narrow-header">
+            <p class="eyebrow">About the platform</p>
+            <h1 class="section-title">A more complete booking experience for trek discovery and company visibility.</h1>
+            <p class="section-copy">This Django project has been reshaped into a cleaner product: users can register, search by state and trek name, inspect trek details, and book dated departures with seat validation and dashboards that feel much closer to a production-ready marketplace.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span class="metric-label">States</span>
+                    <strong>{{ stats.states }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span class="metric-label">Companies</span>
+                    <strong>{{ stats.companies }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span class="metric-label">Treks</span>
+                    <strong>{{ stats.treks }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <span class="metric-label">Upcoming departures</span>
+                    <strong>{{ stats.departures }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <p class="eyebrow">Discovery</p>
+                    <h3>Search that starts with state selection and scales into richer filtering.</h3>
+                    <p>The platform supports state-wise browsing, company listings, and a trek explorer with difficulty, budget, and sorting options.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <p class="eyebrow">Booking</p>
+                    <h3>Live departures with correct capacity tracking.</h3>
+                    <p>Bookings now count actual trekkers instead of just booking rows, which fixes overbooking and makes group reservations dependable.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <p class="eyebrow">Operations</p>
+                    <h3>Dashboards and admin tools that are easier to extend.</h3>
+                    <p>Admin screens are richer, users have clearer post-login journeys, and the data flow is structured for future company-user ownership mapping.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

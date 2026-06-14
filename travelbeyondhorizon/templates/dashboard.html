@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container">
+        {% if is_company_user %}
+            <div class="section-header">
+                <p class="eyebrow">Operator dashboard</p>
+                <h1 class="section-title">Marketplace overview for company accounts</h1>
+                <p class="section-copy">Company users are not yet mapped to a single company profile in the data model, so this dashboard shows platform-wide demand and listing health.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Treks listed</span>
+                        <strong>{{ stats.treks }}</strong>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Upcoming departures</span>
+                        <strong>{{ stats.departures }}</strong>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Bookings logged</span>
+                        <strong>{{ stats.bookings }}</strong>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">States covered</span>
+                        <strong>{{ stats.states }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="content-panel">
+                        <p class="eyebrow">State coverage</p>
+                        <h2 class="section-title">Where the current supply is strongest</h2>
+                        <div class="stack-list">
+                            {% for state in state_insights %}
+                                <div class="insight-row">
+                                    <div>
+                                        <strong>{{ state.name|title }}</strong>
+                                        <p>{{ state.company_count }} companies</p>
+                                    </div>
+                                    <span class="chip">{{ state.trek_count }} treks</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="content-panel">
+                        <p class="eyebrow">Spotlight</p>
+                        <h2 class="section-title">Treks with live departures</h2>
+                        <div class="stack-list">
+                            {% for item in recommendations %}
+                                <div class="insight-row">
+                                    <div>
+                                        <strong>{{ item.trek.name }}</strong>
+                                        <p>{{ item.trek.company.name }} / {{ item.departure_count }} departures</p>
+                                    </div>
+                                    <a class="small-link" href="{% url 'trek_detail' item.trek.id %}">View</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="section-header">
+                <p class="eyebrow">Trekker dashboard</p>
+                <h1 class="section-title">Your bookings, travel pace, and next ideas</h1>
+                <p class="section-copy">Track confirmed departures, see how many trekkers are booked under your account, and jump back into discovery when you are ready for the next trip.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Bookings</span>
+                        <strong>{{ stats.bookings }}</strong>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Trekkers booked</span>
+                        <strong>{{ stats.trekkers }}</strong>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Upcoming trips</span>
+                        <strong>{{ stats.upcoming }}</strong>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="metric-card">
+                        <span class="metric-label">Estimated spend</span>
+                        <strong>Rs {{ stats.spend }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="content-panel">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                            <div>
+                                <p class="eyebrow">Recent bookings</p>
+                                <h2 class="section-title mb-0">Trips on your account</h2>
+                            </div>
+                            <a class="small-link" href="{% url 'my_bookings' %}">View all</a>
+                        </div>
+                        {% if bookings %}
+                            <div class="stack-list">
+                                {% for booking in bookings %}
+                                    <div class="booking-row">
+                                        <div>
+                                            <strong>{{ booking.trek.name }}</strong>
+                                            <p>
+                                                {% if booking.departure_date %}
+                                                    {{ booking.departure_date|date:"d M Y" }}
+                                                {% else %}
+                                                    Departure pending
+                                                {% endif %}
+                                                / {{ booking.num_people }} trekker{{ booking.num_people|pluralize }}
+                                            </p>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="status-pill {% if booking.status == 'confirmed' %}status-success{% elif booking.status == 'cancelled' %}status-danger{% else %}status-warning{% endif %}">{{ booking.status|title }}</span>
+                                            <p class="price-note">Rs {{ booking.total_price }}</p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-inline">
+                                You have not booked a trek yet. Start with the trek explorer and reserve your first departure.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="content-panel">
+                        <p class="eyebrow">Recommended next</p>
+                        <h2 class="section-title">Treks worth exploring</h2>
+                        {% if profile_summary %}
+                            <p class="section-copy">{{ profile_summary }}</p>
+                        {% endif %}
+                        {% if recommendations %}
+                            <div class="stack-list">
+                                {% for item in recommendations %}
+                                    <div class="insight-row">
+                                        <div>
+                                            <strong>{{ item.trek.name }}</strong>
+                                            <p>
+                                                {% if item.next_departure %}
+                                                    {{ item.next_departure|date:"d M Y" }}
+                                                {% else %}
+                                                    Dates coming soon
+                                                {% endif %}
+                                            </p>
+                                            {% if item.ai_primary_reason %}
+                                                <p>{{ item.ai_primary_reason|capfirst }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <a class="small-link" href="{% url 'trek_detail' item.trek.id %}">Open</a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-inline">
+                                You have already booked every listed trek on this demo platform.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

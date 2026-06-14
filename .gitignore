@@ -1,0 +1,38 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django artifacts
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.sqlite3-journal
+
+# Environment files
+.env
+.env.*
+venv/
+ENV/
+env/
+.venv/
+
+# IDE/project files
+!.vscode/
+.idea/
+*.swp
+*.swo
+
+# MacOS files
+.DS_Store
+
+# Node artifacts
+node_modules/
+pnpm-debug.log*
+
+# Static artifacts
+*.cover
+coverage.xml

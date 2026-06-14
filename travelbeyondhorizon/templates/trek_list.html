@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-shell page-with-bg">
+    <div class="container">
+        <div class="section-header mb-4">
+            <p class="eyebrow">Trek search</p>
+            <h1 class="section-title">
+                {% if selected_company %}
+                    {{ selected_company.name }} in {{ selected_company.state.name|title }}
+                {% else %}
+                    Explore treks across India
+                {% endif %}
+            </h1>
+            <p class="section-copy">
+                {% if selected_company %}
+                    Browse every trek listed under this operator and refine the results with price, difficulty, and state filters.
+                {% else %}
+                    Search by trek name, state, budget, and departure priority to find the right trip faster.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-4 col-xl-3">
+                <div class="glass-card sticky-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="panel-title mb-0">Filter treks</h2>
+                        {% if selected_company %}
+                            <a class="small-link" href="{% url 'treks' selected_company.id %}">Reset</a>
+                        {% else %}
+                            <a class="small-link" href="{% url 'trek_list' %}">Reset</a>
+                        {% endif %}
+                    </div>
+                    <form method="get" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.state.id_for_label }}">State</label>
+                            {{ filter_form.state }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.trek.id_for_label }}">Trek or company</label>
+                            <div class="autocomplete-root">
+                                {{ filter_form.trek }}
+                                <div class="autocomplete-suggestions" hidden></div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.difficulty.id_for_label }}">Difficulty</label>
+                            {{ filter_form.difficulty }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.max_price.id_for_label }}">Max price</label>
+                            {{ filter_form.max_price }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ filter_form.sort.id_for_label }}">Sort by</label>
+                            {{ filter_form.sort }}
+                        </div>
+                        <div class="col-12">
+                            <div class="planner-divider"></div>
+                            <p class="eyebrow mb-2">AI trip planner</p>
+                            <p class="form-help mt-0">Score the results by fit, not just by filters.</p>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ planner_form.experience.id_for_label }}">Experience</label>
+                            {{ planner_form.experience }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ planner_form.ai_budget.id_for_label }}">Budget target</label>
+                            {{ planner_form.ai_budget }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ planner_form.ai_days.id_for_label }}">Maximum days</label>
+                            {{ planner_form.ai_days }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ planner_form.ai_month.id_for_label }}">Preferred month</label>
+                            {{ planner_form.ai_month }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ planner_form.ai_goal.id_for_label }}">Trip goal</label>
+                            {{ planner_form.ai_goal }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-accent w-100">Apply filters</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8 col-xl-9">
+                <div class="results-summary mb-4">
+                    <div>
+                        <span>{{ results_count }} trek{{ results_count|pluralize }} found</span>
+                        {% if ai_mode_label %}
+                            <p class="small-detail mb-0">{{ ai_mode_label }}</p>
+                        {% endif %}
+                    </div>
+                    <a class="small-link" href="{% url 'states' %}">Browse states instead</a>
+                </div>
+
+                {% if ai_recommendations %}
+                    <div class="content-panel mb-4">
+                        <p class="eyebrow">{{ ai_mode_label|default:"AI matches" }}</p>
+                        <h2 class="section-title">Top AI matches right now</h2>
+                        {% if ai_profile_summary %}
+                            <p class="section-copy">{{ ai_profile_summary }}</p>
+                        {% else %}
+                            <p class="section-copy">The planner is ranking treks against your selected pace, budget, and trail style.</p>
+                        {% endif %}
+                        <div class="stack-list">
+                            {% for item in ai_recommendations %}
+                                <div class="insight-row">
+                                    <div>
+                                        <strong>{{ item.trek.name }}</strong>
+                                        <p>{{ item.ai_primary_reason|capfirst }}</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="chip chip-ai">Match {{ item.ai_score }}%</span>
+                                        <a class="small-link d-block mt-2" href="{% url 'trek_detail' item.trek.id %}">Open trek</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if trek_cards %}
+                    <div class="row g-4">
+                        {% for item in trek_cards %}
+                            <div class="col-md-6">
+                                <article class="trek-card h-100">
+                                    {% if item.trek.image %}
+                                        <img src="{{ item.trek.image.url }}" alt="{{ item.trek.name }}" class="trek-image">
+                                    {% else %}
+                                        <div class="trek-image trek-image-fallback">Trek preview</div>
+                                    {% endif %}
+                                    <div class="trek-card-body">
+                                        <div class="d-flex justify-content-between align-items-start gap-3">
+                                            <div>
+                                                <p class="card-kicker">{{ item.trek.company.state.name|title }}</p>
+                                                <h2 class="card-title">{{ item.trek.name }}</h2>
+                                            </div>
+                                            <span class="price-tag">Rs {{ item.trek.price }}</span>
+                                        </div>
+                                        <p class="card-meta">{{ item.trek.company.name }} / {{ item.trek.duration }} / {{ item.trek.altitude }} ft</p>
+                                        <div class="chip-row">
+                                            {% if item.ai_score %}
+                                                <span class="chip chip-ai">AI match {{ item.ai_score }}%</span>
+                                            {% endif %}
+                                            <span class="chip">{{ item.trek.difficulty }}</span>
+                                            <span class="chip">{{ item.departure_count }} departures</span>
+                                            {% if item.is_almost_full %}
+                                                <span class="chip chip-alert">Few seats left</span>
+                                            {% else %}
+                                                <span class="chip">{{ item.seats_left }} seats open</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if item.ai_reasons %}
+                                            <p class="card-copy ai-reason-copy">Why it matches: {{ item.ai_reasons|join:", " }}.</p>
+                                        {% endif %}
+                                        <p class="card-copy">{{ item.trek.description|truncatechars:130 }}</p>
+                                        <div class="availability-bar">
+                                            <span style="width: {{ item.fill_rate }}%;"></span>
+                                        </div>
+                                        <div class="card-footer-row">
+                                            <span class="small-detail">
+                                                {% if item.next_departure %}
+                                                    Next departure {{ item.next_departure|date:"d M Y" }}
+                                                {% else %}
+                                                    Departure dates coming soon
+                                                {% endif %}
+                                            </span>
+                                            <div class="d-flex gap-2">
+                                                <a class="btn btn-sm btn-outline-accent" href="{% url 'trek_detail' item.trek.id %}">Details</a>
+                                                <a class="btn btn-sm btn-accent" href="{% url 'book_trek' item.trek.id %}">Book</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-panel">
+                        <h2>No treks match this search.</h2>
+                        <p>Try a broader state, remove the budget cap, or search by a company name instead.</p>
+                        <a class="btn btn-accent" href="{% url 'trek_list' %}">See all treks</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
